@@ -5,6 +5,8 @@ const CONFIG = {
   PHONE_TEL: "+15617189851",
   // Form endpoint for the demo. Swap for the owner's own endpoint before launch.
   FORM_ENDPOINT: "https://formspree.io/f/xkolwdag",
+  // Public demo copy: show a call prompt instead of sending real customer requests.
+  DEMO_MODE: true,
 };
 
 (function () {
@@ -142,6 +144,7 @@ const CONFIG = {
       const bad = req.filter((el) => !check(el));
       if (bad.length) { bad[0].focus(); return; }
       const btn = $("button[type=submit]", form);
+      if (CONFIG.DEMO_MODE) { status.className = "form-status err"; status.textContent = "This is a demo site, so this form does not send. Please call Pressure Pros at " + CONFIG.PHONE + "."; status.hidden = false; status.focus(); return; }
       btn.disabled = true; btn.textContent = "Sending...";
       status.hidden = true;
       try {
