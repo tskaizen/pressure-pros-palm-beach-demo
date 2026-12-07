@@ -130,29 +130,24 @@ const CONFIG = {
     });
   }
 
-  // Review deck: click, swipe, arrows
-  const deck = $(".rv-deck");
-  if (deck) {
+  // Review decks: click, swipe, arrows (one per page section)
+  $$(".rv").forEach((rv) => {
+    const deck = $(".rv-deck", rv);
     const cards = $$(".rv-card", deck);
     const n = cards.length;
-    const count = $("[data-rv-num]");
+    const count = $("[data-rv-num]", rv);
     let top = 0, busy = false;
-    const layout = () => {
-      cards.forEach((c, i) => {
-        const p = (i - top + n) % n;
-        c.dataset.pos = p < 3 ? String(p) : "hidden";
-        c.setAttribute("aria-hidden", String(p !== 0));
-      });
-      count.textContent = top + 1;
-    };
+    const place = (c, i) => { const p = (i - top + n) % n; c.dataset.pos = p < 3 ? String(p) : "hidden"; c.setAttribute("aria-hidden", String(p !== 0)); };
+    const layout = () => { cards.forEach(place); count.textContent = top + 1; };
     const step = (dir) => {
       if (busy) return; busy = true;
       if (dir > 0) {
         const c = cards[top];
         c.classList.add("fly-out");
         top = (top + 1) % n;
+        cards.forEach((x, i) => { if (x !== c) place(x, i); });
+        count.textContent = top + 1;
         setTimeout(() => { c.classList.remove("fly-out"); layout(); busy = false; }, calm ? 0 : 450);
-        if (!calm) { cards.forEach((x, i) => { if (x !== c) { const p = (i - top + n) % n; x.dataset.pos = p < 3 ? String(p) : "hidden"; } }); count.textContent = top + 1; }
       } else {
         top = (top - 1 + n) % n;
         const c = cards[top];
@@ -169,15 +164,15 @@ const CONFIG = {
       if (e.key === "ArrowRight" || e.key === "Enter" || e.key === " ") { e.preventDefault(); step(1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
     });
-    $(".rv-next").addEventListener("click", () => step(1));
-    $(".rv-prev").addEventListener("click", () => step(-1));
+    $(".rv-next", rv).addEventListener("click", () => step(1));
+    $(".rv-prev", rv).addEventListener("click", () => step(-1));
     let sx = null;
     deck.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
     deck.addEventListener("touchend", (e) => {
       if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
       if (Math.abs(dx) > 40) { e.preventDefault(); step(dx < 0 ? 1 : -1); }
     });
-  }
+  });
 
   // Work tiles: rotate photos per service, update the town label, sheen sweep
   const tiles = $$(".work-tile");
