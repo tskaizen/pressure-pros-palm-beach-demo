@@ -65,8 +65,10 @@ const CONFIG = {
     } else { img.style.visibility = "hidden"; }
   };
   $$("img").forEach((img) => {
+    if (img.closest(".lightbox")) return; // the photo viewer handles its own loading and errors
     if (img.complete && img.naturalWidth === 0 && img.getAttribute("src")) onFail(img); // failed before this script ran
     else img.addEventListener("error", () => onFail(img));
+    img.addEventListener("load", () => { img.style.visibility = ""; }); // a later successful load shows it again
   });
 
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -210,9 +212,24 @@ const CONFIG = {
     const lbCap = $("figcaption", lb);
     let idx = 0, lastFocus = null;
     const visible = () => items.filter((i) => !i.hidden);
+    const frame = $(".lb-frame", lb);
+    const lbErr = $(".lb-error", lb);
+    const preload = (b) => { if (b) { const im = new Image(); im.src = b.dataset.full; } };
+    let want = "";
+    const ready = () => { frame.classList.toggle("loading", false); lbImg.style.visibility = "visible"; };
+    lbImg.addEventListener("load", () => { if (lbImg.src === want) ready(); });
+    lbImg.addEventListener("error", () => {
+      if (lbImg.src !== want) return;
+      frame.classList.toggle("loading", false); lbImg.style.visibility = "hidden"; lbErr.hidden = false;
+    });
     const show = (i) => {
       const list = visible(); idx = (i + list.length) % list.length;
-      const b = list[idx]; lbImg.src = b.dataset.full; lbImg.alt = b.querySelector("img").alt; lbCap.textContent = b.querySelector("img").alt;
+      const b = list[idx]; const alt = b.querySelector("img").alt;
+      lbErr.hidden = true; frame.classList.toggle("loading", true); lbImg.style.visibility = "hidden";
+      want = new URL(b.dataset.full, location.href).href;
+      lbImg.alt = alt; lbCap.textContent = alt; lbImg.src = want;
+      if (lbImg.complete && lbImg.naturalWidth) ready(); // already cached
+      preload(list[(idx + 1) % list.length]); preload(list[(idx - 1 + list.length) % list.length]);
     };
     items.forEach((b) => b.addEventListener("click", () => {
       lastFocus = b; show(visible().indexOf(b)); lb.classList.add("open"); lb.setAttribute("aria-hidden", "false"); $(".lb-close", lb).focus();
