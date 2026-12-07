@@ -69,12 +69,136 @@ const CONFIG = {
     else img.addEventListener("error", () => onFail(img));
   });
 
-  // Before / after slider
-  const ba = document.querySelector(".ba");
-  if (ba) {
-    const r = ba.querySelector(".ba-range");
-    const set = () => ba.style.setProperty("--pos", r.value + "%");
-    r.addEventListener("input", set); set();
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Free consultation questionnaire (home hero)
+  const cf = $("#consult-form");
+  if (cf) {
+    const steps = $$(".q-step", cf);
+    const bar = $(".consult-bar");
+    const num = $("[data-step-num]");
+    const label = $(".consult-step-label");
+    const back = $(".q-back", cf), next = $(".q-next", cf), submit = $(".q-submit", cf);
+    const done = $(".q-done", cf);
+    let cur = 0;
+    const go = (i, dir) => {
+      steps[cur].hidden = true; steps[cur].classList.remove("is-active", "back");
+      cur = i;
+      const st = steps[cur];
+      st.hidden = false; st.classList.add("is-active"); st.classList.toggle("back", dir < 0);
+      bar.style.width = ((cur + 1) / steps.length) * 100 + "%";
+      num.textContent = cur + 1;
+      back.hidden = cur === 0;
+      next.hidden = cur === steps.length - 1;
+      submit.hidden = cur !== steps.length - 1;
+      const first = $("input, select", st); if (first && dir) first.focus({ preventScroll: true });
+    };
+    const err = (st, m) => { $(".q-error", st).textContent = m; return !m; };
+    const valid = (st) => {
+      const n = +st.dataset.step;
+      if (n === 1) return err(st, $$("input:checked", st).length ? "" : "Pick at least one service.");
+      if (n === 2) {
+        const p = $("input[name=property]:checked", st), t = $("input[name=timing]:checked", st);
+        return err(st, p && t ? "" : !p ? "Choose a property type." : "Choose when you need it.");
+      }
+      const name = $("[name=name]", st), phone = $("[name=phone]", st), town = $("[name=town]", st);
+      const digits = phone.value.replace(/\D/g, "");
+      const okName = name.value.trim().length > 1, okPhone = digits.length >= 10, okTown = !!town.value;
+      name.setAttribute("aria-invalid", String(!okName)); phone.setAttribute("aria-invalid", String(!okPhone)); town.setAttribute("aria-invalid", String(!okTown));
+      return err(st, !okName ? "Enter your name." : !okPhone ? "Enter a 10 digit phone number." : !okTown ? "Choose your town." : "");
+    };
+    next.addEventListener("click", () => { if (valid(steps[cur])) go(cur + 1, 1); });
+    back.addEventListener("click", () => go(cur - 1, -1));
+    $$("input", steps[1]).forEach((r) => r.addEventListener("change", () => {
+      if ($("input[name=property]:checked", steps[1]) && $("input[name=timing]:checked", steps[1])) { err(steps[1], ""); }
+    }));
+    $$("input", steps[0]).forEach((c) => c.addEventListener("change", () => err(steps[0], "")));
+    cf.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target.tagName === "INPUT" && cur < steps.length - 1) { e.preventDefault(); next.click(); }
+    });
+    cf.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!valid(steps[cur])) return;
+      const fd = new FormData(cf);
+      const svcs = fd.getAll("services").join(", ").toLowerCase();
+      const first = String(fd.get("name")).trim().split(" ")[0];
+      $(".q-summary", done).textContent = `Thanks ${first}. ${svcs.charAt(0).toUpperCase() + svcs.slice(1)} for a ${String(fd.get("property")).toLowerCase()} in ${fd.get("town")}, timing: ${String(fd.get("timing")).toLowerCase()}.`;
+      steps.forEach((st) => (st.hidden = true));
+      $(".q-nav", cf).hidden = true;
+      bar.style.width = "100%"; label.textContent = "All set";
+      done.hidden = false; done.focus();
+    });
+  }
+
+  // Review deck: click, swipe, arrows
+  const deck = $(".rv-deck");
+  if (deck) {
+    const cards = $$(".rv-card", deck);
+    const n = cards.length;
+    const count = $("[data-rv-num]");
+    let top = 0, busy = false;
+    const layout = () => {
+      cards.forEach((c, i) => {
+        const p = (i - top + n) % n;
+        c.dataset.pos = p < 3 ? String(p) : "hidden";
+        c.setAttribute("aria-hidden", String(p !== 0));
+      });
+      count.textContent = top + 1;
+    };
+    const step = (dir) => {
+      if (busy) return; busy = true;
+      if (dir > 0) {
+        const c = cards[top];
+        c.classList.add("fly-out");
+        top = (top + 1) % n;
+        setTimeout(() => { c.classList.remove("fly-out"); layout(); busy = false; }, calm ? 0 : 450);
+        if (!calm) { cards.forEach((x, i) => { if (x !== c) { const p = (i - top + n) % n; x.dataset.pos = p < 3 ? String(p) : "hidden"; } }); count.textContent = top + 1; }
+      } else {
+        top = (top - 1 + n) % n;
+        const c = cards[top];
+        c.classList.add("fly-back");
+        layout();
+        void c.offsetWidth; // commit the off-screen start position before animating in
+        c.classList.remove("fly-back");
+        setTimeout(() => { busy = false; }, calm ? 0 : 450);
+      }
+    };
+    layout();
+    deck.addEventListener("click", () => step(1));
+    deck.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "Enter" || e.key === " ") { e.preventDefault(); step(1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+    });
+    $(".rv-next").addEventListener("click", () => step(1));
+    $(".rv-prev").addEventListener("click", () => step(-1));
+    let sx = null;
+    deck.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+    deck.addEventListener("touchend", (e) => {
+      if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 40) { e.preventDefault(); step(dx < 0 ? 1 : -1); }
+    });
+  }
+
+  // Work tiles: rotate photos per service, update the town label, sheen sweep
+  const tiles = $$(".work-tile");
+  if (tiles.length && !calm) {
+    tiles.forEach((t, k) => {
+      const imgs = $$(".wt-media img", t);
+      const town = $("[data-wt-town]", t);
+      if (imgs.length < 2) return;
+      let i = 0, paused = false;
+      t.addEventListener("mouseenter", () => (paused = true));
+      t.addEventListener("mouseleave", () => (paused = false));
+      setTimeout(() => setInterval(() => {
+        if (paused || document.hidden) return;
+        imgs[i].classList.remove("is-on");
+        i = (i + 1) % imgs.length;
+        imgs[i].classList.add("is-on");
+        town.classList.add("swap");
+        setTimeout(() => { town.textContent = imgs[i].dataset.town; town.classList.remove("swap"); }, 300);
+        t.classList.remove("sweep"); void t.offsetWidth; t.classList.add("sweep");
+      }, 4200), k * 650);
+    });
   }
 
   // Gallery filters + lightbox
