@@ -82,10 +82,10 @@ const CONFIG = {
     const done = $(".q-done", cf);
     let cur = 0;
     const go = (i, dir) => {
-      steps[cur].hidden = true; steps[cur].classList.remove("is-active", "back");
+      steps[cur].hidden = true; steps[cur].classList.remove("is-active", "anim", "back");
       cur = i;
       const st = steps[cur];
-      st.hidden = false; st.classList.add("is-active"); st.classList.toggle("back", dir < 0);
+      st.hidden = false; st.classList.add("is-active", "anim"); st.classList.toggle("back", dir < 0);
       bar.style.width = ((cur + 1) / steps.length) * 100 + "%";
       num.textContent = cur + 1;
       back.hidden = cur === 0;
