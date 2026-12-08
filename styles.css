@@ -594,8 +594,8 @@ body{overflow-x:clip}
 .ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .ba-before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
 .ba-line{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 0 1px rgba(6,14,26,.25),0 0 14px rgba(0,212,255,.6);pointer-events:none}
-.ba-knob{position:absolute;top:50%;left:var(--p);width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--cyan);color:var(--deep-900);display:grid;place-items:center;box-shadow:0 4px 14px rgba(6,14,26,.35);pointer-events:none;transition:transform .2s}
-.ba-knob svg{width:26px;height:26px}
+.ba-knob{position:absolute;top:50%;left:var(--p);width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--cyan);color:var(--deep-900);display:grid;place-items:center;box-shadow:0 4px 14px rgba(6,14,26,.35);pointer-events:none;transition:transform .2s}
+.ba-knob svg{width:24px;height:24px;stroke-width:2.4}
 .ba:hover .ba-knob,.ba.is-drag .ba-knob{transform:scale(1.1)}
 .ba-chip{position:absolute;top:.75rem;padding:.2rem .65rem;border-radius:999px;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:rgba(6,14,26,.78);color:#fff;pointer-events:none}
 .ba-chip.b{left:.75rem}.ba-chip.a{right:.75rem;background:var(--cyan);color:var(--deep-900)}
@@ -608,7 +608,7 @@ body{overflow-x:clip}
 /* Sliders inside cards and split panels */
 .ba img{transform:none!important;transition:none}
 .card-media .ba,.split-media .ba{aspect-ratio:auto;width:100%;height:100%;border-radius:0;box-shadow:none}
-.ba-mini .ba-knob{width:38px;height:38px;margin:-19px 0 0 -19px}.ba-mini .ba-knob svg{width:22px;height:22px}
+.ba-mini .ba-knob{width:28px;height:28px;margin:-14px 0 0 -14px}.ba-mini .ba-knob svg{width:20px;height:20px}
 .ba-mini .ba-chip{top:.5rem;font-size:.6875rem}.ba-mini .ba-chip.b{left:.5rem}.ba-mini .ba-chip.a{right:.5rem}
 .card-media .img-label,.split-media .img-label{pointer-events:none;z-index:2}
 .gallery.ba-grid{display:grid}.gallery .ba-wrap[hidden]{display:none}

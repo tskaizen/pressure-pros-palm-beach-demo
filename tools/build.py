@@ -234,7 +234,7 @@ def hero_src(path):
     i = _id_of(path)
     return f"img/pwpb/ba/{i}-after.webp" if i else path
 
-KNOB = svg('<path d="m10 7-5 5 5 5"/><path d="m14 7 5 5-5 5"/>')
+KNOB = svg('<path d="m9 7-5 5 5 5"/><path d="m15 7 5 5-5 5"/>')
 
 def ba_box(i, cap, mini=False):
     pa, pb = (f"img/ba/{i}-after.svg", f"img/ba/{i}-before.svg") if i in BA_SVG else (f"img/pwpb/ba/{i}-after.webp", f"img/pwpb/ba/{i}-before.webp")
