@@ -268,12 +268,16 @@ BA = {  # id: (caption, detail, object-position)
  "IMG_1742": ("Terracotta tile roof", "Soft wash brings the color back"),
  "IMG_1745": ("Stucco home exterior", "Roof, walls and driveway refreshed"),
  "IMG_1559": ("Commercial building wall", "Streaked metal siding made clean"),
+ "window": ("Window cleaning", "Illustration: hard water spots and streaks, then clear glass"),
+ "dock": ("Dock and hull cleaning", "Illustration: algae and barnacles, then a clean dock and hull"),
 }
+BA_SVG = {"window", "dock"}
 def slider(i, solo=False):
     cap, det = BA[i]
+    pa, pb = (f"img/ba/{i}-after.svg", f"img/ba/{i}-before.svg") if i in BA_SVG else (f"img/pwpb/ba/{i}-after.webp", f"img/pwpb/ba/{i}-before.webp")
     box = (f'<div class="ba" data-ba role="group" aria-label="Before and after: {esc(cap)}">'
-           f'<img src="img/pwpb/ba/{i}-after.webp" alt="{esc(cap)} after cleaning" loading="lazy" width="900" height="560">'
-           f'<div class="ba-before"><img src="img/pwpb/ba/{i}-before.webp" alt="{esc(cap)} before cleaning" loading="lazy" width="900" height="560"></div>'
+           f'<img src="{pa}" alt="{esc(cap)} after cleaning" loading="lazy" width="900" height="560">'
+           f'<div class="ba-before"><img src="{pb}" alt="{esc(cap)} before cleaning" loading="lazy" width="900" height="560"></div>'
            '<span class="ba-chip b">Before</span><span class="ba-chip a">After</span>'
            f'<span class="ba-line"></span><span class="ba-knob">{svg('<path d="m10 7-5 5 5 5"/><path d="m14 7 5 5-5 5"/>')}</span><span class="ba-hint">Drag to compare</span>'
            '<input class="ba-range" type="range" min="0" max="100" value="50" step="0.5" aria-label="Drag to compare before and after">'
@@ -447,7 +451,7 @@ SP["boat-dock-cleaning"] = dict(
   rv=[2, 0, 7, 3],
 )
 
-SVC_BA = {"pressure-washing": "IMG_6793", "roof-cleaning": "IMG_6112", "paver-sealing": "IMG_5308", "soft-washing": "IMG_1745"}
+SVC_BA = {"pressure-washing": "IMG_6793", "roof-cleaning": "IMG_6112", "paver-sealing": "IMG_5308", "soft-washing": "IMG_1745", "window-cleaning": "window", "boat-dock-cleaning": "dock"}
 
 def service_page(slug, c):
     s = [x for x in SERVICES if x[0] == slug][0]
@@ -464,7 +468,7 @@ def service_page(slug, c):
             f'<div class="split-media reveal">{media(side_src, side_alt, side_label, extra=pos)}</div>\n</div></section>\n')
     out += f'<section class="section section-dark" aria-labelledby="steps-h"><div class="container">\n<div class="section-head"><h2 id="steps-h">How we do it</h2></div>{steps(c["steps"])}</div></section>\n'
     if slug in SVC_BA:
-        out += ba_section([SVC_BA[slug]], "See the difference", "Drag the handle to compare a real job before and after.", hid="ba-h")
+        out += ba_section([SVC_BA[slug]], "See the difference", "Drag the handle to compare before and after." if slug in ("window-cleaning", "boat-dock-cleaning") else "Drag the handle to compare a real job before and after.", hid="ba-h")
     why_img, why_alt, why_label, why_pos = c["why_img"]
     why_src = IMG(why_img) if why_img else f"img/{slug}.svg"
     wpos = f'style="object-position:{why_pos}"' if why_pos else ""
