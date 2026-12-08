@@ -1,9 +1,10 @@
-# Pressure Pros of Palm Beach spec site (preview)
+# Pressure Wash of Palm Beach demo site (preview)
 
-Spec redesign of the Pressure Pros of Palm Beach website, built by tsKaizen as a demo. This is not the official Pressure Pros site; the live site is at pbcpressurecleaning.com.
+Spec redesign of the Pressure Wash of Palm Beach website, built by tsKaizen as a demo. This is not the official site; the live site is at https://pressurewashofpalmbeach.com/.
 
-- Open `index.html` in a browser, or serve the folder: `python -m http.server 5181`
-- `concepts/` holds the three design directions and logo ideas that led to this build.
-- `pressure-pros-palm-beach-site-public.zip` is the original package with the same files.
+- Open `index.html` in a browser, or serve the folder: `python3 -m http.server 5181`
+- Pages are generated from `tools/build.py` (`python3 tools/build.py`). Edit content there; `styles.css` holds the navy and cyan palette tokens.
+- `concepts/logos.html` shows the demo logo on light, navy and cyan.
+- `img/pwpb/` holds job photos from the live site.
 
-Every page carries `noindex,nofollow`.
+Every page carries `noindex,nofollow`, and the forms are in demo mode (they do not send).

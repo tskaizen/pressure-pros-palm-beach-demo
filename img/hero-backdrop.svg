@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0b2f2d"/>
-      <stop offset=".45" stop-color="#0d4d4a"/>
-      <stop offset=".8" stop-color="#1f8a7c"/>
-      <stop offset="1" stop-color="#7fd6c2"/>
+      <stop offset="0" stop-color="#060e1a"/>
+      <stop offset=".45" stop-color="#0b1628"/>
+      <stop offset=".8" stop-color="#0f4a6e"/>
+      <stop offset="1" stop-color="#00a9cc"/>
     </linearGradient>
     <radialGradient id="sun" cx="1330" cy="170" r="520" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffd25e" stop-opacity=".95"/>
-      <stop offset=".25" stop-color="#f5b324" stop-opacity=".45"/>
-      <stop offset="1" stop-color="#f5b324" stop-opacity="0"/>
+      <stop offset="0" stop-color="#33dfff" stop-opacity=".95"/>
+      <stop offset=".25" stop-color="#00d4ff" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#00d4ff" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="spray" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#fff" stop-opacity="0"/>
@@ -34,7 +34,7 @@
     <circle cx="1120" cy="450" r="4" opacity=".4"/><circle cx="1450" cy="520" r="5" opacity=".35"/>
   </g>
   <!-- palm silhouettes -->
-  <g fill="#0b2f2d" opacity=".35">
+  <g fill="#060e1a" opacity=".35">
     <path d="M1480 900 C1478 760 1470 660 1448 560 L1460 558 C1486 660 1494 760 1500 900Z"/>
     <path d="M1452 560 c-60-30-130-20-170 20 c50-14 110-14 165-8z M1452 560 c40-50 110-70 170-50 c-60 4-115 25-160 62z M1452 560 c-20-60-80-100-140-96 c55 20 100 52 128 100z M1452 560 c50-10 110 10 140 60 c-45-26-95-40-145-44z"/>
     <path d="M140 900 C150 790 168 700 200 620 L210 626 C182 704 168 792 162 900Z"/>
