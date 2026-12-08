@@ -257,6 +257,37 @@ def write(name, body):
     body = body.replace("{CTA}", "contact.html")
     with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f: f.write(body)
 
+
+# ---------- before and after slider ----------
+BA = {  # id: (caption, detail, object-position)
+ "IMG_6112": ("Tile roof soft wash", "Algae and streaks gone, no high pressure"),
+ "IMG_6793": ("Concrete driveway", "Mold and tire marks washed away"),
+ "IMG_6795": ("Pool deck", "Black mildew lifted from the stone"),
+ "IMG_1744": ("Paver driveway", "Color restored across the circle"),
+ "IMG_5308": ("Lanai pavers", "Moss and grime cleaned out of the joints"),
+ "IMG_1742": ("Terracotta tile roof", "Soft wash brings the color back"),
+ "IMG_1745": ("Stucco home exterior", "Roof, walls and driveway refreshed"),
+ "IMG_1559": ("Commercial building wall", "Streaked metal siding made clean"),
+}
+def slider(i, solo=False):
+    cap, det = BA[i]
+    box = (f'<div class="ba" data-ba role="group" aria-label="Before and after: {esc(cap)}">'
+           f'<img src="img/pwpb/ba/{i}-after.webp" alt="{esc(cap)} after cleaning" loading="lazy" width="900" height="560">'
+           f'<div class="ba-before"><img src="img/pwpb/ba/{i}-before.webp" alt="{esc(cap)} before cleaning" loading="lazy" width="900" height="560"></div>'
+           '<span class="ba-chip b">Before</span><span class="ba-chip a">After</span>'
+           f'<span class="ba-line"></span><span class="ba-knob">{svg('<path d="m10 7-5 5 5 5"/><path d="m14 7 5 5-5 5"/>')}</span><span class="ba-hint">Drag to compare</span>'
+           '<input class="ba-range" type="range" min="0" max="100" value="50" step="0.5" aria-label="Drag to compare before and after">'
+           '</div>')
+    return f'<figure class="ba-wrap{" ba-solo" if solo else ""}">{box}<figcaption>{esc(cap)}<small>{esc(det)}</small></figcaption></figure>'
+
+def ba_section(ids, h, p, alt=False, hid="ba-h"):
+    cls = "section section-alt" if alt else "section"
+    if len(ids) == 1:
+        body = slider(ids[0], True)
+    else:
+        body = '<div class="ba-grid">' + "".join(slider(i) for i in ids) + '</div>'
+    return f'<section class="{cls}" aria-labelledby="{hid}"><div class="container"><div class="section-head center"><h2 id="{hid}">{h}</h2><p>{p}</p></div>{body}</div></section>\n'
+
 # ---------- service pages ----------
 SP = {}
 SP["pressure-washing"] = dict(
@@ -416,6 +447,8 @@ SP["boat-dock-cleaning"] = dict(
   rv=[2, 0, 7, 3],
 )
 
+SVC_BA = {"pressure-washing": "IMG_6793", "roof-cleaning": "IMG_6112", "paver-sealing": "IMG_5308", "soft-washing": "IMG_1745"}
+
 def service_page(slug, c):
     s = [x for x in SERVICES if x[0] == slug][0]
     svc = c["svcname"]
@@ -430,6 +463,8 @@ def service_page(slug, c):
             f'<a class="btn btn-blue" href="contact.html?service={svc.replace(" ", "+")}">Get a quote for this</a></div>\n'
             f'<div class="split-media reveal">{media(side_src, side_alt, side_label, extra=pos)}</div>\n</div></section>\n')
     out += f'<section class="section section-dark" aria-labelledby="steps-h"><div class="container">\n<div class="section-head"><h2 id="steps-h">How we do it</h2></div>{steps(c["steps"])}</div></section>\n'
+    if slug in SVC_BA:
+        out += ba_section([SVC_BA[slug]], "See the difference", "Drag the handle to compare a real job before and after.", hid="ba-h")
     why_img, why_alt, why_label, why_pos = c["why_img"]
     why_src = IMG(why_img) if why_img else f"img/{slug}.svg"
     wpos = f'style="object-position:{why_pos}"' if why_pos else ""
@@ -462,6 +497,7 @@ def commercial():
             + checks(["Storefront and retail building washing", "Restaurant exteriors, sidewalks and grease removal", "HOA, condo and multi-family community cleaning", "Office building soft washing and walkways", "Warehouses, distribution centers and loading docks", "Dumpster pads and enclosure degreasing and deodorizing", "Parking garages and parking lots", "Gas stations, fuel canopies and convenience stores", "Fleet washing for trucks, vans and trailers", "Pool decks, pavers and shared amenity areas", "Monument signs, awnings and entry features", "Construction post-build cleanup"])
             + '<a class="btn btn-blue" href="contact.html?service=Commercial+pressure+washing">Get a commercial quote</a></div>\n'
             f'<div class="split-media reveal">{media(IMG("IMG_1559"), "Commercial building wall before and after washing", "Building wall before and after", extra="style=\"object-position:50% 30%\"")}</div>\n</div></section>\n')
+    out += ba_section(["IMG_1559"], "See the difference", "Drag the handle to compare a real commercial job before and after.", hid="ba-h")
     out += '<section class="section section-dark" aria-labelledby="steps-h"><div class="container">\n<div class="section-head"><h2 id="steps-h">How commercial accounts work</h2><p>Set up for it, not a residential company taking commercial work on the side.</p></div>' + steps([
         ("Written scope", "A dedicated point of contact and a written scope of work before the first visit."),
         ("Certificate of insurance", "COI on file before we start. We carry $2M general liability plus workers' comp on every employee."),
@@ -587,6 +623,7 @@ def home():
 <p class="more center"><a class="btn btn-ghost" href="reviews.html">Read all reviews</a></p>
 </div></section>
 
+{{BA_HOME}}
 <section class="section section-alt" aria-labelledby="work-h"><div class="container">
 <div class="section-head center"><h2 id="work-h">Before and after, every job</h2><p>We photograph every project so you know exactly what to expect. Each tile cycles through jobs from that line of work.</p></div>
 <div class="work-grid">{{WORK}}</div>
@@ -607,7 +644,7 @@ def home():
       ("How often should I pressure wash my driveway in Florida?", "Every 6 to 12 months. South Florida's humidity grows mold, mildew and algae quickly, and regular cleaning helps you avoid HOA violations."),
       ("Can pressure washing damage my pavers or concrete?", "Done incorrectly, yes. Too much pressure or the wrong tip can etch concrete or push out joint sand. We adjust PSI, tip angle and distance for each surface, and we offer re-sanding and sealing after cleaning.")])}
 </div></section>
-'''.replace("{ISO}", ISO_SVG).replace("{WORK}", WORK_HTML).replace("{MARQUEE}", MARQUEE_HTML)
+'''.replace("{BA_HOME}", ba_section(["IMG_6112", "IMG_6793", "IMG_6795"], "See the difference yourself", "Drag the handle on each photo. These are real Palm Beach County jobs, before and after.", hid="ba-h")).replace("{ISO}", ISO_SVG).replace("{WORK}", WORK_HTML).replace("{MARQUEE}", MARQUEE_HTML)
     out += cta("Get your free estimate", f"Call {PHONE} or send a few details. We respond to every inquiry within a few hours and offer same-day estimates.")
     out += footer().replace('href="contact.html">Free estimate</a></div>\n<script', 'href="#consult">Free estimate</a></div>\n<script')
     write("index.html", out)
@@ -728,10 +765,11 @@ def gallery():
     out += header("gallery")
     out += page_hero([("Our work", "")], "", "Before and after around Palm Beach County",
         f"{len(GALLERY)} jobs documented with before and after photos. Tap any photo to see it larger.", IMG("IMG_1742"), None, "50% 25%", actions=False)
+    out += ba_section(["IMG_6112", "IMG_6793", "IMG_6795", "IMG_1744", "IMG_5308", "IMG_1742"], "Drag to compare", "Slide the handle on any job to see the before and after.", hid="ba-h")
     filt = [("all", "All"), ("roof", "Roofs"), ("pressure", "Driveways and walkways"), ("pavers", "Pavers and patios"), ("pool", "Pool decks"), ("exterior", "Home and commercial")]
     fb = "".join(f'<button class="filter" type="button" data-filter="{k}" aria-pressed="{"true" if k == "all" else "false"}">{l}</button>' for k, l in filt)
     items = "".join(f'<button type="button" data-cat="{c}" data-full="{IMG(i)}"><img src="{IMG(i)}" alt="{esc(a)}" loading="lazy" width="400" height="400" style="object-position:50% 50%"><span class="img-label"><b>{esc(l)}</b></span></button>' for i, c, a, l in GALLERY)
-    out += f'<section class="section" aria-labelledby="g-h"><div class="container"><h2 id="g-h" class="sr-only">Photo gallery</h2><div class="filters" role="group" aria-label="Filter photos">{fb}</div><div class="gallery">{items}</div></div></section>\n'
+    out += f'<section class="section section-alt" aria-labelledby="g-h"><div class="container"><div class="section-head center"><h2 id="g-h">All our photos</h2><p>Tap any photo to see the full before and after collage.</p></div><div class="filters" role="group" aria-label="Filter photos">{fb}</div><div class="gallery">{items}</div></div></section>\n'
     out += ('<section class="section section-alt" aria-labelledby="g2-h"><div class="container split">\n<div class="split-copy reveal"><h2 id="g2-h">Why we photograph every job</h2>'
             '<p>Most pressure washing companies won\'t show you their work. We do. Every roof, driveway and house wash is photographed before and after, so there is no guessing about results. It\'s proof of what you paid for for you, and accountability that keeps our standards high for us.</p>'
             f'{checks(["Inspect: walk the property and spot stains, algae and fragile surfaces", "Protect: cover landscaping and set up safe soft wash zones", "Treat: soft wash for roofs and siding, pressure for hardscapes", "Rinse: final rinse, photos, and the site left cleaner than we found it"])}</div>\n'
