@@ -209,7 +209,7 @@ def page_hero(crumbs, eyebrow, h1, lede, img, svc=None, pos="50% 50%", actions=T
     q = f"contact.html?service={svc.replace(' ', '+')}" if svc else "contact.html"
     act = f'<div class="hero-actions"><a class="btn btn-primary" href="{q}">Get a free estimate</a><a class="btn btn-ghost-inverse" href="tel:{TEL}">{ic("phone")} Call {PHONE}</a></div>' if actions else ""
     eb = f'<p class="eyebrow">{eyebrow}</p>' if eyebrow else ""
-    media = f'<img src="{img}" alt="" fetchpriority="high" style="object-position:{pos}">'
+    media = f'<img src="{hero_src(img)}" alt="" fetchpriority="high" style="object-position:{pos}">'
     return f'''<section class="hero page-hero">
 <div class="hero-media">{media}</div>
 <div class="container"><div class="hero-inner">
@@ -225,15 +225,38 @@ def checks(items): return '<ul class="checks">' + "".join(f'<li>{ic("check")}<sp
 def steps(items): return '<ol class="steps">' + "".join(f'<li class="reveal"><h3>{h}</h3><p>{p}</p></li>' for h, p in items) + '</ol>'
 def faq(items): return '<div class="faq">' + "".join(f'<details><summary>{q}{ic("chev")}</summary><p>{a}</p></details>' for q, a in items) + '</div>'
 
+
+HALF = lambda n: os.path.exists(os.path.join(ROOT, "img", "pwpb", "ba", f"{n}-after.webp"))
+def _id_of(path):
+    m = re.search(r"(IMG_\d+)\.webp$", path or "")
+    return m.group(1) if m and HALF(m.group(1)) else None
+def hero_src(path):
+    i = _id_of(path)
+    return f"img/pwpb/ba/{i}-after.webp" if i else path
+
+KNOB = svg('<path d="m10 7-5 5 5 5"/><path d="m14 7 5 5-5 5"/>')
+
+def ba_box(i, cap, mini=False):
+    pa, pb = (f"img/ba/{i}-after.svg", f"img/ba/{i}-before.svg") if i in BA_SVG else (f"img/pwpb/ba/{i}-after.webp", f"img/pwpb/ba/{i}-before.webp")
+    return (f'<div class="ba{" ba-mini" if mini else ""}" data-ba role="group" aria-label="Before and after: {esc(cap)}">'
+            f'<img src="{pa}" alt="{esc(cap)} after cleaning" loading="lazy" width="900" height="560">'
+            f'<div class="ba-before"><img src="{pb}" alt="{esc(cap)} before cleaning" loading="lazy" width="900" height="560"></div>'
+            '<span class="ba-chip b">Before</span><span class="ba-chip a">After</span>'
+            f'<span class="ba-line"></span><span class="ba-knob">{KNOB}</span>' + ('' if mini else '<span class="ba-hint">Drag to compare</span>') +
+            '<input class="ba-range" type="range" min="0" max="100" value="50" step="0.5" aria-label="Drag to compare before and after">'
+            '</div>')
+
 def media(img, alt, label, w=800, h=600, extra=""):
+    i = _id_of(img)
+    if i:
+        return ba_box(i, alt, True) + f'<span class="img-label"><b>{esc(label)}</b></span>'
     return f'<img src="{img}" alt="{esc(alt)}" loading="lazy" width="{w}" height="{h}" {extra}><span class="img-label"><b>{esc(label)}</b></span>'
+
+SVG_BA_ID = {"window-cleaning": "window", "boat-dock-cleaning": "dock"}
 
 def svc_card(s, tag="Free estimate"):
     slug, nav, title, blurb, icon, img, label = s
-    if img:
-        m = f'<img src="{IMG(img)}" alt="{esc(label)} by {BIZ}" loading="lazy" width="600" height="450" style="object-position:50% 30%"><span class="img-label"><b>{esc(label)}</b><span>{ic("pin")}Palm Beach County</span></span>'
-    else:
-        m = f'<img src="img/{slug}.svg" alt="{esc(label)} illustration" loading="lazy" width="600" height="450"><span class="img-label"><b>{esc(label)}</b><span>{ic("pin")}Palm Beach County</span></span>'
+    m = ba_box(img or SVG_BA_ID[slug], label, True) + f'<span class="img-label"><b>{esc(label)}</b><span>{ic("pin")}Palm Beach County</span></span>'
     return (f'<article class="card reveal"><div class="card-media">{m}</div>\n<div class="card-body"><p class="tag">{tag}</p><h3>{title}</h3><p>{blurb}</p>'
             f'<a class="link" href="{slug}.html">See {nav.lower()} {ic("arrow")}<span class="sr-only"> details</span></a></div></article>')
 
@@ -242,8 +265,7 @@ def other_cards(exclude):
     out = ""
     for s in pool:
         slug, nav, title, blurb, icon, img, label = s
-        src = IMG(img) if img else f"img/{slug}.svg"
-        out += (f'<article class="card reveal"><div class="card-media"><img src="{src}" alt="{esc(label)} by {BIZ}" loading="lazy" width="600" height="450" style="object-position:50% 30%"><span class="img-label"><b>{esc(label)}</b><span>{ic("pin")}Palm Beach County</span></span></div>\n'
+        out += (f'<article class="card reveal"><div class="card-media">{ba_box(img or SVG_BA_ID[slug], label, True)}<span class="img-label"><b>{esc(label)}</b><span>{ic("pin")}Palm Beach County</span></span></div>\n'
                 f'<div class="card-body"><p class="tag">Free estimate</p><h3>{title}</h3><a class="link" href="{slug}.html">See {nav.lower()} {ic("arrow")}<span class="sr-only"> details</span></a></div></article>')
     return out
 
@@ -274,15 +296,7 @@ BA = {  # id: (caption, detail, object-position)
 BA_SVG = {"window", "dock"}
 def slider(i, solo=False):
     cap, det = BA[i]
-    pa, pb = (f"img/ba/{i}-after.svg", f"img/ba/{i}-before.svg") if i in BA_SVG else (f"img/pwpb/ba/{i}-after.webp", f"img/pwpb/ba/{i}-before.webp")
-    box = (f'<div class="ba" data-ba role="group" aria-label="Before and after: {esc(cap)}">'
-           f'<img src="{pa}" alt="{esc(cap)} after cleaning" loading="lazy" width="900" height="560">'
-           f'<div class="ba-before"><img src="{pb}" alt="{esc(cap)} before cleaning" loading="lazy" width="900" height="560"></div>'
-           '<span class="ba-chip b">Before</span><span class="ba-chip a">After</span>'
-           f'<span class="ba-line"></span><span class="ba-knob">{svg('<path d="m10 7-5 5 5 5"/><path d="m14 7 5 5-5 5"/>')}</span><span class="ba-hint">Drag to compare</span>'
-           '<input class="ba-range" type="range" min="0" max="100" value="50" step="0.5" aria-label="Drag to compare before and after">'
-           '</div>')
-    return f'<figure class="ba-wrap{" ba-solo" if solo else ""}">{box}<figcaption>{esc(cap)}<small>{esc(det)}</small></figcaption></figure>'
+    return f'<figure class="ba-wrap{" ba-solo" if solo else ""}">{ba_box(i, cap)}<figcaption>{esc(cap)}<small>{esc(det)}</small></figcaption></figure>'
 
 def ba_section(ids, h, p, alt=False, hid="ba-h"):
     cls = "section section-alt" if alt else "section"
@@ -600,7 +614,7 @@ def home():
 </div></section>
 
 <section class="section" aria-labelledby="why-h"><div class="container split">
-<div class="split-media reveal"><img src="{IMG("IMG_1744")}" alt="Paver driveway before and after cleaning" loading="lazy" width="800" height="600" style="object-position:50% 30%"><span class="img-label"><b>Paver driveway before and after</b></span></div>
+<div class="split-media reveal">{media(IMG("IMG_1744"), "Paver driveway before and after cleaning", "Paver driveway before and after")}</div>
 <div class="split-copy reveal">
 <p class="eyebrow">Not your average pressure washer</p>
 <h2 id="why-h">We don't just show up and hope for the best</h2>
@@ -629,8 +643,8 @@ def home():
 
 {{BA_HOME}}
 <section class="section section-alt" aria-labelledby="work-h"><div class="container">
-<div class="section-head center"><h2 id="work-h">Before and after, every job</h2><p>We photograph every project so you know exactly what to expect. Each tile cycles through jobs from that line of work.</p></div>
-<div class="work-grid">{{WORK}}</div>
+<div class="section-head center"><h2 id="work-h">Before and after, every job</h2><p>We photograph every project so you know exactly what to expect. Slide any photo to compare.</p></div>
+{{WORK}}
 <p class="more center"><a class="btn btn-ghost" href="gallery.html">See all our work</a></p>
 </div></section>
 
@@ -660,17 +674,11 @@ def _iso():
 ISO_SVG = _iso()
 
 def _work():
-    tiles = [
-      ("roof-cleaning", "Roof cleaning", ["IMG_1742", "IMG_6112", "IMG_4689", "IMG_5318"], 4),
-      ("pressure-washing", "Driveways, walkways and pool decks", ["IMG_6793", "IMG_6794", "IMG_5311", "IMG_6795"], 4),
-      ("paver-sealing", "Pavers and patios", ["IMG_1744", "IMG_0394", "IMG_5308", "IMG_0395"], 4),
-    ]
-    out = ""
-    for i, (href, label, imgs, n) in enumerate(tiles):
-        im = "".join(f'<img class="{"is-on" if j == 0 else ""}" src="{IMG(x)}" alt="{label} before and after" data-town="Palm Beach County" loading="lazy" width="600" height="450" style="object-position:50% 30%">' for j, x in enumerate(imgs))
-        out += (f'<a class="work-tile reveal" href="{href}.html" style="--d:{i}"><div class="wt-media">{im}<span class="wt-shine" aria-hidden="true"></span></div>'
-                f'<span class="img-label"><b>{label}</b><span>{ic("pin")}<span data-wt-town>Palm Beach County</span></span></span><span class="wt-count" aria-hidden="true">{n} jobs</span></a>')
-    return out
+    tiles = [("IMG_1742", "Roof cleaning", "roof-cleaning"), ("IMG_5311", "Driveways and walkways", "pressure-washing"), ("IMG_1744", "Pavers and patios", "paver-sealing")]
+    out = '<div class="ba-grid">'
+    for i, label, href in tiles:
+        out += (f'<figure class="ba-wrap">{ba_box(i, label)}<figcaption>{label}<small><a class="link" href="{href}.html">See {label.lower()} {ic("arrow")}</a></small></figcaption></figure>')
+    return out + '</div>'
 WORK_HTML = _work()
 
 def _marquee():
@@ -694,7 +702,7 @@ def about():
 <p>We don't show up with a pressure washer and hope for the best. Every job gets the right equipment, the right technique and the right chemicals for the surface, because your property deserves better than guesswork.</p>
 {checks(["Licensed and fully insured, Google Guaranteed", "Upfront pricing and same-day quotes", "Before and after photos on every job", "Clear communication, we show up when we say we will", "Recurring service for homes, HOAs and businesses"])}
 </div>
-<div class="split-media reveal"><img src="{IMG("IMG_0394")}" alt="Paver walkway before and after cleaning" loading="lazy" width="800" height="600" style="object-position:50% 30%"><span class="img-label"><b>Walkway before and after</b></span></div>
+<div class="split-media reveal">{media(IMG("IMG_0394"), "Paver walkway before and after cleaning", "Walkway before and after")}</div>
 </div></section>
 <section class="trust" aria-label="Why homeowners call us"><div class="container"><ul>
 <li>{ic("clock")}<span><strong>Since 2016</strong>in Palm Beach County</span></li>
@@ -768,18 +776,18 @@ def gallery():
     out = head("Our Work | Before and After Photos | Pressure Wash of Palm Beach", "Before and after photos of roofs, driveways, pavers and pool decks cleaned across Palm Beach County.", "gallery")
     out += header("gallery")
     out += page_hero([("Our work", "")], "", "Before and after around Palm Beach County",
-        f"{len(GALLERY)} jobs documented with before and after photos. Tap any photo to see it larger.", IMG("IMG_1742"), None, "50% 25%", actions=False)
+        f"{len(GALLERY)} jobs documented with before and after photos. Slide any photo to compare.", IMG("IMG_1742"), None, "50% 25%", actions=False)
     out += ba_section(["IMG_6112", "IMG_6793", "IMG_6795", "IMG_1744", "IMG_5308", "IMG_1742"], "Drag to compare", "Slide the handle on any job to see the before and after.", hid="ba-h")
     filt = [("all", "All"), ("roof", "Roofs"), ("pressure", "Driveways and walkways"), ("pavers", "Pavers and patios"), ("pool", "Pool decks"), ("exterior", "Home and commercial")]
     fb = "".join(f'<button class="filter" type="button" data-filter="{k}" aria-pressed="{"true" if k == "all" else "false"}">{l}</button>' for k, l in filt)
-    items = "".join(f'<button type="button" data-cat="{c}" data-full="{IMG(i)}"><img src="{IMG(i)}" alt="{esc(a)}" loading="lazy" width="400" height="400" style="object-position:50% 50%"><span class="img-label"><b>{esc(l)}</b></span></button>' for i, c, a, l in GALLERY)
-    out += f'<section class="section section-alt" aria-labelledby="g-h"><div class="container"><div class="section-head center"><h2 id="g-h">All our photos</h2><p>Tap any photo to see the full before and after collage.</p></div><div class="filters" role="group" aria-label="Filter photos">{fb}</div><div class="gallery">{items}</div></div></section>\n'
+    items = "".join(f'<figure class="ba-wrap" data-cat="{c}">{ba_box(i, l)}<figcaption>{esc(l)}</figcaption></figure>' for i, c, a, l in GALLERY)
+    out += f'<section class="section section-alt" aria-labelledby="g-h"><div class="container"><div class="section-head center"><h2 id="g-h">All our photos</h2><p>Slide any photo to compare before and after, or filter by job type.</p></div><div class="filters" role="group" aria-label="Filter photos">{fb}</div><div class="gallery ba-grid">{items}</div></div></section>\n'
     out += ('<section class="section section-alt" aria-labelledby="g2-h"><div class="container split">\n<div class="split-copy reveal"><h2 id="g2-h">Why we photograph every job</h2>'
             '<p>Most pressure washing companies won\'t show you their work. We do. Every roof, driveway and house wash is photographed before and after, so there is no guessing about results. It\'s proof of what you paid for for you, and accountability that keeps our standards high for us.</p>'
             f'{checks(["Inspect: walk the property and spot stains, algae and fragile surfaces", "Protect: cover landscaping and set up safe soft wash zones", "Treat: soft wash for roofs and siding, pressure for hardscapes", "Rinse: final rinse, photos, and the site left cleaner than we found it"])}</div>\n'
             f'<div class="split-media reveal">{media(IMG("IMG_6795"), "Pool deck before and after pressure washing", "Pool deck before and after", extra="style=\"object-position:50% 40%\"")}</div>\n</div></section>\n')
     out += cta("Get your free estimate", "Want your roof, driveway or pavers in the next batch of photos? Get a free estimate.")
-    out += footer().replace('<script src', LIGHTBOX + '<script src', 1)
+    out += footer()
     write("gallery.html", out)
 
 # ---------- service areas ----------

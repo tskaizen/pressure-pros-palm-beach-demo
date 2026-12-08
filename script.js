@@ -198,58 +198,15 @@ const CONFIG = {
     });
   }
 
-  // Gallery filters + lightbox
+  // Gallery filters (every photo is a before and after slider)
   const gallery = $(".gallery");
   if (gallery) {
-    const items = $$("button[data-cat]", gallery);
+    const items = $$("[data-cat]", gallery);
     $$(".filter").forEach((f) => f.addEventListener("click", () => {
       $$(".filter").forEach((x) => x.setAttribute("aria-pressed", String(x === f)));
       const cat = f.dataset.filter;
       items.forEach((it) => (it.hidden = !(cat === "all" || it.dataset.cat === cat)));
     }));
-    const lb = $(".lightbox");
-    const lbImg = $("img", lb);
-    const lbCap = $("figcaption", lb);
-    let idx = 0, lastFocus = null;
-    const visible = () => items.filter((i) => !i.hidden);
-    const frame = $(".lb-frame", lb);
-    const lbErr = $(".lb-error", lb);
-    const preload = (b) => { if (b) { const im = new Image(); im.src = b.dataset.full; } };
-    let want = "";
-    const ready = () => { frame.classList.toggle("loading", false); lbImg.style.visibility = "visible"; };
-    lbImg.addEventListener("load", () => { if (lbImg.src === want) ready(); });
-    lbImg.addEventListener("error", () => {
-      if (lbImg.src !== want) return;
-      frame.classList.toggle("loading", false); lbImg.style.visibility = "hidden"; lbErr.hidden = false;
-    });
-    const show = (i) => {
-      const list = visible(); idx = (i + list.length) % list.length;
-      const b = list[idx]; const alt = b.querySelector("img").alt;
-      lbErr.hidden = true; frame.classList.toggle("loading", true); lbImg.style.visibility = "hidden";
-      want = new URL(b.dataset.full, location.href).href;
-      lbImg.alt = alt; lbCap.textContent = alt; lbImg.src = want;
-      if (lbImg.complete && lbImg.naturalWidth) ready(); // already cached
-      preload(list[(idx + 1) % list.length]); preload(list[(idx - 1 + list.length) % list.length]);
-    };
-    items.forEach((b) => b.addEventListener("click", () => {
-      lastFocus = b; show(visible().indexOf(b)); lb.classList.add("open"); lb.setAttribute("aria-hidden", "false"); $(".lb-close", lb).focus();
-    }));
-    const close = () => { lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true"); if (lastFocus) lastFocus.focus(); };
-    $(".lb-close", lb).addEventListener("click", close);
-    $(".lb-prev", lb).addEventListener("click", () => show(idx - 1));
-    $(".lb-next", lb).addEventListener("click", () => show(idx + 1));
-    lb.addEventListener("click", (e) => { if (e.target === lb) close(); });
-    document.addEventListener("keydown", (e) => {
-      if (!lb.classList.contains("open")) return;
-      if (e.key === "Escape") close();
-      if (e.key === "ArrowLeft") show(idx - 1);
-      if (e.key === "ArrowRight") show(idx + 1);
-      if (e.key === "Tab") { // keep focus inside the lightbox
-        const f = $$("button", lb); const first = f[0], last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
-    });
   }
 
   // Estimate form: ?service= prefill, inline validation, async submit
