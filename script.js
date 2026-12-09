@@ -255,35 +255,11 @@ const CONFIG = {
     });
   }
 
-  // Before and after sliders: drag or arrow keys to compare, one gentle demo sweep when scrolled into view
-  const sliders = $$("[data-ba]");
-  if (sliders.length) {
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    sliders.forEach((box) => {
-      const range = $(".ba-range", box);
-      let raf = 0, used = false;
-      const set = (v) => { box.style.setProperty("--p", v + "%"); range.value = v; range.setAttribute("aria-valuetext", Math.round(v) + "% before"); };
-      const stop = () => { cancelAnimationFrame(raf); if (!used) { used = true; box.classList.add("is-used"); } };
-      range.addEventListener("input", () => { stop(); set(+range.value); });
-      range.addEventListener("pointerdown", () => { stop(); box.classList.add("is-drag"); });
-      ["pointerup", "pointercancel", "blur"].forEach((ev) => range.addEventListener(ev, () => box.classList.remove("is-drag")));
-      set(50);
-      if (calm || !("IntersectionObserver" in window)) return;
-      const io = new IntersectionObserver((es) => {
-        if (!es[0].isIntersecting) return;
-        io.disconnect();
-        const keys = [50, 12, 88, 50], seg = 900, t0 = performance.now();
-        const ease = (x) => 0.5 - Math.cos(Math.PI * x) / 2;
-        const tick = (now) => {
-          const t = (now - t0) / seg, k = Math.floor(t);
-          if (k >= keys.length - 1) { set(keys[keys.length - 1]); return; }
-          const f = ease(t - k);
-          set(keys[k] + (keys[k + 1] - keys[k]) * f);
-          raf = requestAnimationFrame(tick);
-        };
-        setTimeout(() => { if (!used) raf = requestAnimationFrame(tick); }, 400);
-      }, { threshold: 0.6 });
-      io.observe(box);
-    });
-  }
+  // Before and after sliders: drag or arrow keys to compare (no automatic motion)
+  $$("[data-ba]").forEach((box) => {
+    const range = $(".ba-range", box);
+    const set = (v) => { box.style.setProperty("--p", v + "%"); range.value = v; range.setAttribute("aria-valuetext", Math.round(v) + "% before"); };
+    range.addEventListener("input", () => { box.classList.add("is-used"); set(+range.value); });
+    set(50);
+  });
 })();

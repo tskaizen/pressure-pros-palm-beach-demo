@@ -14,7 +14,7 @@ EMAIL = "info@pressurewashofpalmbeach.com"
 FB = "https://www.facebook.com/pressurewashofpalmbeach"
 LIVE = "https://pressurewashofpalmbeach.com/"
 BIZ = "Pressure Wash of Palm Beach"
-V = "5"
+V = "6"
 
 def esc(s): return html.escape(s, quote=True)
 
