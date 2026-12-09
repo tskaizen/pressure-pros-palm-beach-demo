@@ -618,5 +618,5 @@ body{overflow-x:clip}
 .link svg{width:1em;height:1em;flex:none}
 .ba-wrap figcaption small .link{margin-top:.25rem}
 
-/* Home page shown at a 90% scale on tablets and desktops (like browser zoom 90%) */
-@media (min-width:768px){body.home{zoom:.9}}
+/* Home page shown at a 90% scale on every screen size (like browser zoom 90%) */
+body.home{zoom:.9}
