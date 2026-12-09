@@ -14,7 +14,7 @@ EMAIL = "info@pressurewashofpalmbeach.com"
 FB = "https://www.facebook.com/pressurewashofpalmbeach"
 LIVE = "https://pressurewashofpalmbeach.com/"
 BIZ = "Pressure Wash of Palm Beach"
-V = "6"
+V = "7"
 
 def esc(s): return html.escape(s, quote=True)
 
@@ -142,7 +142,7 @@ def head(title, desc, page, image="img/pwpb/IMG_1745.webp", extra_ld=None):
 {json.dumps(ld, indent=1)}
 </script>
 </head>
-<body>
+<body{' class="home"' if page == 'index' else ''}>
 <div class="demo-bar" style="background:#060e1a;color:#fff;text-align:center;font:600 14px/1.4 'DM Sans',Arial,sans-serif;padding:.5rem 1rem">Demo redesign by tsKaizen. This is not the official Pressure Wash of Palm Beach site and the forms do not send. Visit <a href="{LIVE}" style="color:#00d4ff">pressurewashofpalmbeach.com</a> or call <a href="tel:{TEL}" style="color:#00d4ff">{PHONE}</a>.</div>
 <a class="skip" href="#main">Skip to content</a>
 <div class="promo"><div class="container"><p><strong>Free same-day estimates</strong> across Palm Beach County &middot; call <a href="tel:{TEL}">{PHONE}</a></p><p class="lic">Licensed, insured and Google Guaranteed</p></div></div>
